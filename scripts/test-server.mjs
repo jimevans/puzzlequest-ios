@@ -1,4 +1,4 @@
-// Runs the PuzzleQuest API server checked out by start-test-server.sh on an
+// Runs the Quest Offscreen API server checked out by start-test-server.sh on an
 // in-memory MongoDB, as the server repository's own browser tests do
 // (e2e/wdio.conf.ts there), and signs up the user the contract and UI tests
 // sign in as, and an administrator, through whom tests make puzzles and
