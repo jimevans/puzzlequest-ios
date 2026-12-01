@@ -1,5 +1,5 @@
 #!/bin/bash
-# Starts a real PuzzleQuest API server for the contract and UI tests: the
+# Starts a real Quest Offscreen API server for the contract and UI tests: the
 # server repository at the release the app is pinned to (api/VERSION),
 # checked out into .test-server/, built with Node 24, and run on an
 # in-memory MongoDB with a test player and administrator. It runs in the

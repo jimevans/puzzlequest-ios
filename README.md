@@ -1,9 +1,9 @@
-# PuzzleQuest for iOS
+# Quest Offscreen for iOS
 
-The native iOS app for [PuzzleQuest](https://thepuzzlequest.com), the city
+The native iOS app for [Quest Offscreen](https://questoffscreen.com), the city
 puzzle experiences: players travel to stops around a city, activate each stop,
 and solve its puzzle, alone or in teams racing each other. This app is written
-in SwiftUI against the PuzzleQuest API (version 1), whose server and web app
+in SwiftUI against the Quest Offscreen API (version 1), whose server and web app
 live in [therapypub-puzzlequest](https://github.com/jimevans/therapypub-puzzlequest).
 Why there is a native app, and how it relates to that repository, is in its
 decision record `docs/decisions/0021-native-apps.md`.
@@ -20,7 +20,7 @@ are on the website, are told so. New players sign up from the sign-in screen
 straight in; anyone can delete their account from the account menu (or, for
 staff and administrators, their screen), confirming with their password. The
 rest of an account's pages are on the website for now. Options,
-from the sign-in screen or the account menu, chooses which PuzzleQuest server
+from the sign-in screen or the account menu, chooses which Quest Offscreen server
 the app uses (below).
 
 ## Requirements
@@ -42,18 +42,21 @@ The app's only dependencies are Apple's: its OpenAPI packages
 with them), and [swift-markdown](https://github.com/swiftlang/swift-markdown)
 (with the [swift-cmark](https://github.com/swiftlang/swift-cmark) it brings
 in), which reads text puzzles' Markdown for the app's own views to draw;
-SwiftUI on its own draws only Markdown within a line. They're pinned to exact versions in `PuzzleQuestKit/Package.swift`. Every
+SwiftUI on its own draws only Markdown within a line. They're pinned to exact versions in `QuestOffscreenKit/Package.swift`. Every
 version, including those they bring in, is recorded in `Package.resolved`
-(`PuzzleQuestKit/` for `swift`, and in the Xcode project's workspace for
+(`QuestOffscreenKit/` for `swift`, and in the Xcode project's workspace for
 Xcode); keep the two the same.
 
 ## Running the app
 
-Open `PuzzleQuest.xcodeproj` in Xcode and run the **PuzzleQuest** scheme on a
+Open `QuestOffscreen.xcodeproj` in Xcode and run the **QuestOffscreen** scheme on a
 simulator. The first time, Xcode asks you to trust the OpenAPI generator's
 build plugin, which writes the API client as the app builds.
 
-Every build starts out using <https://thepuzzlequest.com>. To use a server on
+Every build starts out using <https://thepuzzlequest.com>, the production
+server's infrastructure address; its website, and the privacy policy and
+support pages the app links to, are on <https://play.questoffscreen.com>
+(`ServerOrigin.website`). To use a server on
 your Mac, tap **Options** on the sign-in screen and choose **This Mac**
 (<http://localhost:3000>; debug builds only). To run a server locally, follow
 the server repository's README ("Local setup"): `npm run dev`, then
@@ -67,7 +70,7 @@ environment variable in the scheme's Run options, as the UI tests do.
 From the command line:
 
 ```sh
-xcodebuild build -project PuzzleQuest.xcodeproj -scheme PuzzleQuest \
+xcodebuild build -project QuestOffscreen.xcodeproj -scheme QuestOffscreen \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2' \
   -skipPackagePluginValidation -onlyUsePackageVersionsFromResolvedFile
 ```
@@ -83,34 +86,35 @@ The server is a setting, kept in `UserDefaults`; a debug build's
 `ServerAddressPolicy` decides which addresses a build may use: release builds
 an allowlist (https, thepuzzlequest.com or a subdomain, no other port; no user
 name, path, query or fragment), debug builds any http or https address. A
-custom address is reduced to its origin, then checked to be a PuzzleQuest
+custom address is reduced to its origin, then checked to be a Quest Offscreen
 server (`ServerCheck` fetches `/api/v1/openapi.json` and reads its title and
-version) before the app switches to it. Each server's session token is a
+version; a server from before the rename, titled PuzzleQuest, is accepted
+too) before the app switches to it. Each server's session token is a
 Keychain item of its own, keyed by the server's origin, so one server's token
 is never sent to another. Switching servers (`ServerConnection.switchTo`)
 asks first when someone is signed in, then forgets the old server's token,
 tells that server the session has ended, and makes a new session and API
 client for the new one; the app rebuilds its screens for it. If servers
-outside PuzzleQuest's domain are wanted later, a signed statement of the
+outside Quest Offscreen's domain are wanted later, a signed statement of the
 server's origin could be accepted alongside the allowlist (see
 `ServerAddressPolicy.admit`).
 
 ## Layout
 
-- `PuzzleQuest/`: the app itself, kept thin: its entry point, its screens
+- `QuestOffscreen/`: the app itself, kept thin: its entry point, its screens
   (SwiftUI), and its words in `Localizable.xcstrings` (English only for now).
   Building in Xcode adds new words to the catalog; after building with
   `xcodebuild`, add them with `xcrun xcstringstool sync
-  PuzzleQuest/Localizable.xcstrings --stringsdata <file>` for each of the
+  QuestOffscreen/Localizable.xcstrings --stringsdata <file>` for each of the
   app's `.stringsdata` files under `build/DerivedData` (not the UI tests'),
   then give each new one a comment saying where it appears, for translators.
   The Xcode project uses folder-synchronized groups, so adding a file to a
   folder adds it to the app without changing the project file.
-- `PuzzleQuestKit/`: a Swift package holding everything that can be tested
+- `QuestOffscreenKit/`: a Swift package holding everything that can be tested
   without the simulator.
-  - `Sources/PuzzleQuestAPI`: the API client, generated at build time from
+  - `Sources/QuestOffscreenAPI`: the API client, generated at build time from
     `openapi.json` there. Nothing in it is written by hand.
-  - `Sources/PuzzleQuestKit`: what the screens use: `APIClient` (the calls,
+  - `Sources/QuestOffscreenKit`: what the screens use: `APIClient` (the calls,
     returning the app's own types and throwing `APIError`), `SessionStore`
     (who is signed in, kept in the Keychain), `ServerConnection` (the chosen
     server and its session), `LiveUpdateFollower` (live
@@ -118,9 +122,9 @@ server's origin could be accepted alongside the allowlist (see
     puzzle's Markdown, read into blocks for `MarkdownView` to draw; HTML in
     it shows as plain text, as on the web), and view models such as
     `SignInModel`, `HomeModel`, `QuestModel` and `PuzzleModel`.
-  - `Tests/PuzzleQuestKitTests`: unit tests. `Tests/ContractTests`: tests
+  - `Tests/QuestOffscreenKitTests`: unit tests. `Tests/ContractTests`: tests
     against a real server.
-- `PuzzleQuestUITests/`: UI tests (XCUITest) of whole journeys in the app.
+- `QuestOffscreenUITests/`: UI tests (XCUITest) of whole journeys in the app.
 - `Config/`: the debug build's Info.plist additions: it allows plain HTTP, to
   any server.
 - `api/`: the pinned API release: its description (`openapi.json`), its
@@ -132,12 +136,12 @@ server's origin could be accepted alongside the allowlist (see
 
 The app's colors, logo and icon come from the brand in the server repository
 (`brand/`, whose README lists the colors). Here they're in
-`PuzzleQuest/Assets.xcassets`: the app icon (`brand/icons/ios-app-icon.png`),
+`QuestOffscreen/Assets.xcassets`: the app icon (`brand/icons/ios-app-icon.png`),
 the logo (`brand/logo.svg`, kept as a vector), the brand's colors, and the
 accent color, which tints the app: the brand's purple, or in dark mode a
 lavender that's readable on black. Filled buttons use `.prominentButton()`,
 which keeps their text readable on both. Headings and clocks use the brand's
-display face, Barlow Condensed Bold (`PuzzleQuest/Fonts/`, under the SIL Open
+display face, Barlow Condensed Bold (`QuestOffscreen/Fonts/`, under the SIL Open
 Font License, registered at launch), through `Font.brand(_:)`, which scales
 with Dynamic Type; everything else keeps the system's font. When the brand
 changes, copy the new files over these.
@@ -211,7 +215,7 @@ session and its notifications. Registered, the player counts as having the
 app, so the puzzle master's messages aren't texted to them unless the quest
 says to. A notification about the quest on screen isn't shown, since its live
 updates show the change; tapping one opens its quest. The app has the Push
-Notifications capability (`Config/PuzzleQuest.entitlements`); a build from
+Notifications capability (`Config/QuestOffscreen.entitlements`); a build from
 Xcode registers with Apple's sandbox (`development`), read from the app's
 provisioning profile, and one from the App Store or TestFlight with
 production. Real delivery needs the server's Apple settings, and is checked
@@ -222,7 +226,7 @@ by hand on a phone.
 ### Unit tests
 
 ```sh
-cd PuzzleQuestKit && swift test --skip ContractTests
+cd QuestOffscreenKit && swift test --skip ContractTests
 ```
 
 These run on the Mac, with [Swift Testing](https://developer.apple.com/documentation/testing):
@@ -244,7 +248,7 @@ a code left in front of the camera sent only once, guessing, hints, the
 live-update connection named with actions, and going on to the next stop),
 reading Markdown (and HTML in it as plain text), who sees
 which home screen, which server addresses
-each build allows, checking a server is PuzzleQuest's, keeping each server's
+each build allows, checking a server is Quest Offscreen's, keeping each server's
 token apart, and switching servers. They also run in the simulator as
 part of `xcodebuild test` (below), except the Keychain test, which needs an
 app there.
@@ -279,7 +283,7 @@ The server's log is `.test-server/server.log`.
 With the test server's variables loaded:
 
 ```sh
-cd PuzzleQuestKit && swift test --filter ContractTests
+cd QuestOffscreenKit && swift test --filter ContractTests
 ```
 
 They sign in, check the session, sign out, and check the problems the server
@@ -312,7 +316,7 @@ they're skipped.
 With the test server's variables loaded:
 
 ```sh
-xcodebuild test -project PuzzleQuest.xcodeproj -scheme PuzzleQuest \
+xcodebuild test -project QuestOffscreen.xcodeproj -scheme QuestOffscreen \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2' \
   -skipPackagePluginValidation -onlyUsePackageVersionsFromResolvedFile
 ```
@@ -387,7 +391,7 @@ and each upload to App Store Connect needs a higher build number,
 `CURRENT_PROJECT_VERSION`; both are build settings of the app target. What
 App Store review checks that lives here:
 
-- `PuzzleQuest/PrivacyInfo.xcprivacy`, the privacy manifest: no tracking; the
+- `QuestOffscreen/PrivacyInfo.xcprivacy`, the privacy manifest: no tracking; the
   account's name, email address, phone number and user ID, the push
   notification token, and answers, all linked to the player and used only for
   the app itself; and the one required-reason API used, UserDefaults (reason
@@ -401,6 +405,12 @@ App Store review checks that lives here:
 - Archives signed for distribution get `aps-environment` set to production,
   so the server needs the Production push notification key
   (`PQ_APNS_KEY_FILE` and `PQ_APNS_KEY_ID` in the server's settings).
+- The app's ID is `com.questoffscreen.questoffscreen`, registered in the
+  Apple developer account with the Push Notifications capability; the
+  server's `PQ_APNS_BUNDLE_ID` must be the same. App Store Connect's support
+  and privacy policy addresses are
+  <https://play.questoffscreen.com/policies/support.html> and
+  <https://play.questoffscreen.com/policies/privacy.html>.
 
 ## Copyright
 

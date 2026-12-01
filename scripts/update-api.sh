@@ -1,5 +1,5 @@
 #!/bin/bash
-# Pins the app to a release of the PuzzleQuest API: downloads the release's
+# Pins the app to a release of the Quest Offscreen API: downloads the release's
 # description (openapi.json), live-update messages (live-updates.json), and,
 # from 1.1, what push notifications carry (push-notifications.json) into api/, records the tag in api/VERSION, and writes the copy the client is
 # generated from (see scripts/tolerant-openapi.jq for what it changes).
@@ -13,7 +13,7 @@ set -euo pipefail
 REPOSITORY=jimevans/therapypub-puzzlequest
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 API="$ROOT/api"
-GENERATED_FROM="$ROOT/PuzzleQuestKit/Sources/PuzzleQuestAPI/openapi.json"
+GENERATED_FROM="$ROOT/QuestOffscreenKit/Sources/QuestOffscreenAPI/openapi.json"
 
 if [[ $# -gt 1 || ( $# -eq 1 && ! $1 =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ) ]]; then
   echo "usage: $0 [vX.Y.Z]" >&2

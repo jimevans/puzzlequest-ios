@@ -25,7 +25,7 @@ jobs:
       # would be: the generator plugin, and only the versions in
       # Package.resolved.
       XCODEBUILD_FLAGS: >-
-        -project PuzzleQuest.xcodeproj -scheme PuzzleQuest
+        -project QuestOffscreen.xcodeproj -scheme QuestOffscreen
         -derivedDataPath build/DerivedData
         -skipPackagePluginValidation -onlyUsePackageVersionsFromResolvedFile
     steps:
@@ -48,10 +48,10 @@ jobs:
       - name: Check the generated client's description
         run: |
           scripts/update-api.sh
-          git diff --exit-code PuzzleQuestKit/Sources/PuzzleQuestAPI/openapi.json
+          git diff --exit-code QuestOffscreenKit/Sources/QuestOffscreenAPI/openapi.json
 
       - name: Unit tests (on the Mac)
-        working-directory: PuzzleQuestKit
+        working-directory: QuestOffscreenKit
         run: swift test --force-resolved-versions --skip ContractTests
 
       # A simulator started by the first test can come up with services
@@ -78,7 +78,7 @@ jobs:
 
       # Without the server's variables the tests would be skipped, not run.
       - name: Contract tests (against the test server)
-        working-directory: PuzzleQuestKit
+        working-directory: QuestOffscreenKit
         run: |
           : "${PQ_TEST_SERVER_URL:?the test server is not set}"
           swift test --force-resolved-versions --filter ContractTests
