@@ -3,7 +3,7 @@ import Observation
 
 /// The servers the Options screen offers.
 public enum ServerChoice: Hashable, Sendable {
-    /// https://thepuzzlequest.com.
+    /// https://play.questoffscreen.com.
     case production
     /// http://localhost:3000, in debug builds.
     case thisMac

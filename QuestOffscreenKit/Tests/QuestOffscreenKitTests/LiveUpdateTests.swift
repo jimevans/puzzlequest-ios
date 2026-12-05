@@ -195,8 +195,8 @@ struct LiveUpdateMessageTests {
         let tokens = InMemoryTokenStore()
         let transport = FakeTransport { _ in json(500, "{}") }
         let secure = APIClient(
-            server: URL(string: "https://thepuzzlequest.com")!, tokens: tokens, transport: transport)
-        #expect(secure.liveUpdatesURL.absoluteString == "wss://thepuzzlequest.com/api/v1/updates")
+            server: URL(string: "https://play.questoffscreen.com")!, tokens: tokens, transport: transport)
+        #expect(secure.liveUpdatesURL.absoluteString == "wss://play.questoffscreen.com/api/v1/updates")
         let local = APIClient(
             server: URL(string: "http://localhost:3000")!, tokens: tokens, transport: transport)
         #expect(local.liveUpdatesURL.absoluteString == "ws://localhost:3000/api/v1/updates")

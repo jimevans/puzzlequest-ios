@@ -136,7 +136,7 @@ struct OptionsView: View {
             // The whole row can be tapped, not just its words.
             .contentShape(Rectangle())
         }
-        // VoiceOver reads the row as one ("Production, thepuzzlequest.com,
+        // VoiceOver reads the row as one ("Production, play.questoffscreen.com,
         // Selected"), so the checkmark isn't the only sign of the choice.
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isChosen ? .isSelected : [])
@@ -147,7 +147,7 @@ struct OptionsView: View {
         Section {
             TextField(
                 "Server address", text: $model.customAddress,
-                prompt: Text(verbatim: "https://staging.thepuzzlequest.com")
+                prompt: Text(verbatim: "https://staging.questoffscreen.com")
             )
             .keyboardType(.URL)
             .textContentType(.URL)
@@ -185,7 +185,7 @@ struct OptionsView: View {
                 .accessibilityIdentifier("options.error")
             } else if connection.policy == .questOffscreenDomain {
                 Text(
-                    "This app connects only to Quest Offscreen's own servers: thepuzzlequest.com and addresses ending in .thepuzzlequest.com."
+                    "This app connects only to Quest Offscreen's own servers: questoffscreen.com and addresses ending in .questoffscreen.com."
                 )
             } else {
                 Text("The app checks it's a Quest Offscreen server before using it.")
@@ -203,19 +203,19 @@ extension CustomServerFailure {
     var message: LocalizedStringResource {
         switch self {
         case .refused(.notAnAddress):
-            "That isn't a server's address. Enter one such as https://staging.thepuzzlequest.com."
+            "That isn't a server's address. Enter one such as https://staging.questoffscreen.com."
         case .refused(.notAWebAddress):
             "A server's address starts with https:// (or http:// for a test server)."
         case .refused(.hasUserInfo):
             "A server's address can't include a user name or password."
         case .refused(.notJustTheServer):
-            "Enter only the server's address, with nothing after its name, such as https://staging.thepuzzlequest.com."
+            "Enter only the server's address, with nothing after its name, such as https://staging.questoffscreen.com."
         case .refused(.notSecure):
             "Quest Offscreen's servers use secure connections: the address must start with https://."
         case .refused(.hasPort):
             "Quest Offscreen's servers don't use a port number. Leave out the colon and the number after the name."
         case .refused(.notQuestOffscreenServer):
-            "This app connects only to Quest Offscreen's own servers: thepuzzlequest.com and addresses ending in .thepuzzlequest.com."
+            "This app connects only to Quest Offscreen's own servers: questoffscreen.com and addresses ending in .questoffscreen.com."
         case .checkFailed(.unreachable):
             "Can't reach that server. Check the address and your internet connection, then try again."
         case .checkFailed(.notQuestOffscreen):

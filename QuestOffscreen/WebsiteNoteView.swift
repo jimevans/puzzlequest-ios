@@ -11,7 +11,7 @@ struct WebsiteNoteView: View {
     @State private var showingOptions = false
     @State private var deletingAccount = false
 
-    private var website: URL { connection.server.website }
+    private var website: URL { connection.server.url }
 
     var body: some View {
         NavigationStack {
@@ -24,7 +24,7 @@ struct WebsiteNoteView: View {
                 .accessibilityIdentifier("website.note")
             } actions: {
                 Link(destination: website) {
-                    Text("Open \(connection.server.websiteName)")
+                    Text("Open \(connection.server.displayName)")
                 }
                 .prominentButton()
                 .accessibilityIdentifier("website.open")

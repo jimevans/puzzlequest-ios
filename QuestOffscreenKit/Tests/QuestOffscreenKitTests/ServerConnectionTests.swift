@@ -5,7 +5,7 @@ import Testing
 
 @testable import QuestOffscreenKit
 
-let staging = try! ServerOrigin(parsing: "https://staging.thepuzzlequest.com")
+let staging = try! ServerOrigin(parsing: "https://staging.questoffscreen.com")
 
 /// A description such as a server's `/api/v1/openapi.json`, cut down to what
 /// the check reads.
@@ -230,7 +230,7 @@ struct OptionsModelTests {
         model().1.switchTo(staging)
         let (model, _, _) = model()
         #expect(model.choice == .custom)
-        #expect(model.customAddress == "https://staging.thepuzzlequest.com")
+        #expect(model.customAddress == "https://staging.questoffscreen.com")
     }
 
     @Test("Signed out, choosing This Mac switches at once, without checking it")
@@ -256,11 +256,11 @@ struct OptionsModelTests {
     func usesCustom() async throws {
         let (model, connection, checks) = model()
         model.choose(.custom)
-        model.customAddress = " Staging.ThePuzzleQuest.com/ "
+        model.customAddress = " Staging.QuestOffscreen.com/ "
         await model.useCustomAddress()
         #expect(model.failure == nil)
         #expect(connection.server == staging)
-        #expect(model.customAddress == "https://staging.thepuzzlequest.com")
+        #expect(model.customAddress == "https://staging.questoffscreen.com")
         #expect(try #require(checks.requests.first).baseURL == staging.url)
     }
 
@@ -268,7 +268,7 @@ struct OptionsModelTests {
     func refused() async {
         let (model, connection, checks) = model(policy: .questOffscreenDomain, offersThisMac: false)
         model.choose(.custom)
-        model.customAddress = "https://thepuzzlequest.com.evil.example"
+        model.customAddress = "https://questoffscreen.com.evil.example"
         await model.useCustomAddress()
         #expect(model.failure == .refused(.notQuestOffscreenServer))
         #expect(connection.server == .production)
@@ -291,7 +291,7 @@ struct OptionsModelTests {
     func unreachable() async {
         let (model, connection, _) = model(check: { _ in throw URLError(.timedOut) })
         model.choose(.custom)
-        model.customAddress = "https://staging.thepuzzlequest.com"
+        model.customAddress = "https://staging.questoffscreen.com"
         await model.useCustomAddress()
         #expect(model.failure == .checkFailed(.unreachable))
         #expect(connection.server == .production)
@@ -301,7 +301,7 @@ struct OptionsModelTests {
     func sameServer() async {
         let (model, connection, checks) = model()
         model.choose(.custom)
-        model.customAddress = "thepuzzlequest.com"
+        model.customAddress = "play.questoffscreen.com"
         let session = connection.session
         await model.useCustomAddress()
         #expect(connection.session === session)
