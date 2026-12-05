@@ -83,7 +83,7 @@ if [[ ! -f "$CHECKOUT/apps/api/dist/app.js" ]]; then
     echo "Installing failed (attempt $attempt of 3); trying again" >&2
     sleep $((attempt * 15))
   done
-  (cd "$CHECKOUT" && run24 npm run build --workspace=@puzzlequest/api)
+  (cd "$CHECKOUT" && run24 npm run build --workspace=@questoffscreen/api)
 fi
 
 # Node itself, not a wrapper such as fnm's, so that stopping it stops the

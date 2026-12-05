@@ -88,8 +88,8 @@ an allowlist (https, thepuzzlequest.com or a subdomain, no other port; no user
 name, path, query or fragment), debug builds any http or https address. A
 custom address is reduced to its origin, then checked to be a Quest Offscreen
 server (`ServerCheck` fetches `/api/v1/openapi.json` and reads its title and
-version; a server from before the rename, titled PuzzleQuest, is accepted
-too) before the app switches to it. Each server's session token is a
+version, which must be Quest Offscreen API, version 1) before the app
+switches to it. Each server's session token is a
 Keychain item of its own, keyed by the server's origin, so one server's token
 is never sent to another. Switching servers (`ServerConnection.switchTo`)
 asks first when someone is signed in, then forgets the old server's token,

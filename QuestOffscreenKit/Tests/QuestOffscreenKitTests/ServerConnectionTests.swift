@@ -36,12 +36,6 @@ struct ServerCheckTests {
         #expect(sent.request.headerFields[.authorization] == nil)
     }
 
-    @Test("A server from before the rename, titled PuzzleQuest's API, is accepted")
-    func titleBeforeTheRename() async throws {
-        try await ServerCheck(transport: FakeTransport { _ in apiDescription(title: "PuzzleQuest API") })
-            .check(staging)
-    }
-
     @Test("Any version 1 will do")
     func laterVersion() async throws {
         try await ServerCheck(transport: FakeTransport { _ in apiDescription(version: "1.7.0") })
@@ -52,6 +46,7 @@ struct ServerCheckTests {
         "Anything else isn't Quest Offscreen",
         arguments: [
             ("another API's description", apiDescription(title: "Pet Store")),
+            ("the title from before the rename", apiDescription(title: "PuzzleQuest API")),
             ("not found", json(404, #"{"error":"not found"}"#)),
             ("a web page", json(200, "<html><body>Hello</body></html>", contentType: "text/html")),
             ("JSON without a title", json(200, #"{"info":{}}"#)),

@@ -7,9 +7,8 @@ import OpenAPIURLSession
 /// server this app can use, before the app switches to it: it fetches the
 /// API's description, `/api/v1/openapi.json`, and reads its title and version.
 public struct ServerCheck: Sendable {
-    /// The titles Quest Offscreen's API gives itself: its own, and the one
-    /// releases before the rename gave it, as PuzzleQuest.
-    static let apiTitles: Set<String> = ["Quest Offscreen API", "PuzzleQuest API"]
+    /// The title Quest Offscreen's API gives itself.
+    static let apiTitle = "Quest Offscreen API"
     /// The description is a few hundred kilobytes; anything much larger isn't
     /// one.
     private static let largestDescription = 8 * 1024 * 1024
@@ -51,7 +50,7 @@ public struct ServerCheck: Sendable {
             throw .notQuestOffscreen
         }
         guard let description = try? JSONDecoder().decode(Description.self, from: data),
-            Self.apiTitles.contains(description.info.title)
+            description.info.title == Self.apiTitle
         else { throw .notQuestOffscreen }
         // Version 1 only grows, so any 1.x will do; a later version would be
         // served under /api/v2, so this shouldn't change.
