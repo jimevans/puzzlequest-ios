@@ -53,17 +53,17 @@ Open `QuestOffscreen.xcodeproj` in Xcode and run the **QuestOffscreen** scheme o
 simulator. The first time, Xcode asks you to trust the OpenAPI generator's
 build plugin, which writes the API client as the app builds.
 
-Every build starts out using <https://thepuzzlequest.com>, the production
-server's infrastructure address; its website, and the privacy policy and
-support pages the app links to, are on <https://play.questoffscreen.com>
-(`ServerOrigin.website`). To use a server on
+Every build starts out using the production server,
+<https://play.questoffscreen.com>. Every server's website, with the privacy
+policy and support pages the app links to, is at the server's own address.
+To use a server on
 your Mac, tap **Options** on the sign-in screen and choose **This Mac**
 (<http://localhost:3000>; debug builds only). To run a server locally, follow
 the server repository's README ("Local setup"): `npm run dev`, then
 `npm run seed` for sample users (such as `alex`, password
 `puzzlequest sample`) and quests. **Custom** takes any other address; a debug
 build allows any http or https address, a release build only
-thepuzzlequest.com and its subdomains, over HTTPS. To point a debug build at a
+questoffscreen.com and its subdomains, over HTTPS. To point a debug build at a
 server for a run without changing Options, set the `PQ_SERVER_URL`
 environment variable in the scheme's Run options, as the UI tests do.
 
@@ -84,7 +84,7 @@ versions than those pinned.
 The server is a setting, kept in `UserDefaults`; a debug build's
 `PQ_SERVER_URL` overrides it for that run without changing it.
 `ServerAddressPolicy` decides which addresses a build may use: release builds
-an allowlist (https, thepuzzlequest.com or a subdomain, no other port; no user
+an allowlist (https, questoffscreen.com or a subdomain, no other port; no user
 name, path, query or fragment), debug builds any http or https address. A
 custom address is reduced to its origin, then checked to be a Quest Offscreen
 server (`ServerCheck` fetches `/api/v1/openapi.json` and reads its title and

@@ -8,12 +8,12 @@ struct ServerOriginTests {
     @Test(
         "Addresses are reduced to their origin",
         arguments: [
-            ("https://thepuzzlequest.com", "https://thepuzzlequest.com"),
-            ("https://thepuzzlequest.com/", "https://thepuzzlequest.com"),
-            ("  HTTPS://ThePuzzleQuest.COM  ", "https://thepuzzlequest.com"),
-            ("thepuzzlequest.com", "https://thepuzzlequest.com"),
-            ("staging.thepuzzlequest.com", "https://staging.thepuzzlequest.com"),
-            ("https://thepuzzlequest.com:443", "https://thepuzzlequest.com"),
+            ("https://questoffscreen.com", "https://questoffscreen.com"),
+            ("https://questoffscreen.com/", "https://questoffscreen.com"),
+            ("  HTTPS://QuestOffscreen.COM  ", "https://questoffscreen.com"),
+            ("questoffscreen.com", "https://questoffscreen.com"),
+            ("staging.questoffscreen.com", "https://staging.questoffscreen.com"),
+            ("https://questoffscreen.com:443", "https://questoffscreen.com"),
             ("http://localhost:80/", "http://localhost"),
             ("http://localhost:3000", "http://localhost:3000"),
             ("http://192.168.1.20:3000", "http://192.168.1.20:3000"),
@@ -25,7 +25,8 @@ struct ServerOriginTests {
 
     @Test("Production, typed, is Production")
     func production() throws {
-        #expect(try ServerOrigin(parsing: "https://thepuzzlequest.com/") == .production)
+        #expect(try ServerOrigin(parsing: "https://play.questoffscreen.com/") == .production)
+        #expect(try ServerOrigin(parsing: "https://questoffscreen.com") != .production)
         #expect(try ServerOrigin(parsing: "http://localhost:3000") == .thisMac)
     }
 
@@ -36,19 +37,19 @@ struct ServerOriginTests {
             ("   ", .notAnAddress),
             ("https://", .notAnAddress),
             ("not an address", .notAnAddress),
-            ("https://evil%2ethepuzzlequest.com", .notAnAddress),
-            ("https://.thepuzzlequest.com", .notAnAddress),
-            ("https://thepuzzlequest..com", .notAnAddress),
-            ("https://-x.thepuzzlequest.com", .notAnAddress),
-            ("https://thepuzzlequest.com:99999", .notAnAddress),
-            ("ftp://thepuzzlequest.com", .notAWebAddress),
-            ("javascript://thepuzzlequest.com", .notAWebAddress),
-            ("https://user@thepuzzlequest.com", .hasUserInfo),
-            ("https://user:secret@thepuzzlequest.com", .hasUserInfo),
-            ("https://thepuzzlequest.com@evil.example", .hasUserInfo),
-            ("https://thepuzzlequest.com/api/v1", .notJustTheServer),
-            ("https://thepuzzlequest.com?x=1", .notJustTheServer),
-            ("https://thepuzzlequest.com/#top", .notJustTheServer),
+            ("https://evil%2equestoffscreen.com", .notAnAddress),
+            ("https://.questoffscreen.com", .notAnAddress),
+            ("https://questoffscreen..com", .notAnAddress),
+            ("https://-x.questoffscreen.com", .notAnAddress),
+            ("https://questoffscreen.com:99999", .notAnAddress),
+            ("ftp://questoffscreen.com", .notAWebAddress),
+            ("javascript://questoffscreen.com", .notAWebAddress),
+            ("https://user@questoffscreen.com", .hasUserInfo),
+            ("https://user:secret@questoffscreen.com", .hasUserInfo),
+            ("https://questoffscreen.com@evil.example", .hasUserInfo),
+            ("https://questoffscreen.com/api/v1", .notJustTheServer),
+            ("https://questoffscreen.com?x=1", .notJustTheServer),
+            ("https://questoffscreen.com/#top", .notJustTheServer),
         ])
     func refuses(typed: String, refusal: ServerAddressRefusal) {
         #expect(throws: refusal) { try ServerOrigin(parsing: typed) }
@@ -57,18 +58,18 @@ struct ServerOriginTests {
     @Test(
         "It's named by its host, and its port if it has one",
         arguments: [
-            ("https://thepuzzlequest.com", "thepuzzlequest.com"),
-            ("https://staging.thepuzzlequest.com/", "staging.thepuzzlequest.com"),
+            ("https://questoffscreen.com", "questoffscreen.com"),
+            ("https://staging.questoffscreen.com/", "staging.questoffscreen.com"),
             ("http://localhost:3000", "localhost:3000"),
         ])
     func displayName(typed: String, name: String) throws {
         #expect(try ServerOrigin(parsing: typed).displayName == name)
     }
 
-    @Test("Production's website, privacy policy and support page are on play.questoffscreen.com")
-    func productionWebsite() {
-        #expect(ServerOrigin.production.website.absoluteString == "https://play.questoffscreen.com")
-        #expect(ServerOrigin.production.websiteName == "play.questoffscreen.com")
+    @Test("Production's privacy policy and support page are on its website, play.questoffscreen.com")
+    func productionPolicies() {
+        #expect(ServerOrigin.production.url.absoluteString == "https://play.questoffscreen.com")
+        #expect(ServerOrigin.production.displayName == "play.questoffscreen.com")
         #expect(
             ServerOrigin.production.support.absoluteString
                 == "https://play.questoffscreen.com/policies/support.html")
@@ -77,14 +78,12 @@ struct ServerOriginTests {
                 == "https://play.questoffscreen.com/policies/privacy.html")
     }
 
-    @Test("Another server's website, privacy policy and support page are its own")
-    func otherWebsites() throws {
-        let staging = try ServerOrigin(parsing: "https://staging.thepuzzlequest.com")
-        #expect(staging.website == staging.url)
-        #expect(staging.websiteName == "staging.thepuzzlequest.com")
+    @Test("Another server's privacy policy and support page are on its own website")
+    func otherPolicies() throws {
+        let staging = try ServerOrigin(parsing: "https://staging.questoffscreen.com")
         #expect(
             staging.support.absoluteString
-                == "https://staging.thepuzzlequest.com/policies/support.html")
+                == "https://staging.questoffscreen.com/policies/support.html")
         #expect(
             try ServerOrigin(parsing: "http://localhost:3000").privacyPolicy.absoluteString
                 == "http://localhost:3000/policies/privacy.html")
@@ -96,11 +95,12 @@ struct ServerAddressPolicyTests {
     @Test(
         "Release builds allow Quest Offscreen's own servers over HTTPS",
         arguments: [
-            "https://thepuzzlequest.com",
-            "thepuzzlequest.com",
-            "https://staging.thepuzzlequest.com",
-            "https://a.b.thepuzzlequest.com",
-            "https://THEPUZZLEQUEST.COM:443/",
+            "https://questoffscreen.com",
+            "questoffscreen.com",
+            "https://play.questoffscreen.com",
+            "https://staging.questoffscreen.com",
+            "https://a.b.questoffscreen.com",
+            "https://QUESTOFFSCREEN.COM:443/",
         ])
     func releaseAllows(typed: String) throws {
         let server = try ServerAddressPolicy.questOffscreenDomain.check(typed)
@@ -110,22 +110,22 @@ struct ServerAddressPolicyTests {
     @Test(
         "Release builds refuse anything else",
         arguments: [
-            ("http://thepuzzlequest.com", ServerAddressRefusal.notSecure),
-            ("http://staging.thepuzzlequest.com", .notSecure),
-            ("https://thepuzzlequest.com:8443", .hasPort),
-            ("https://staging.thepuzzlequest.com:3000", .hasPort),
-            ("https://thepuzzlequest.com.evil.example", .notQuestOffscreenServer),
-            ("https://evilthepuzzlequest.com", .notQuestOffscreenServer),
-            ("https://thepuzzlequest.co", .notQuestOffscreenServer),
-            ("https://thepuzzlequest.com.", .notAnAddress),
+            ("http://questoffscreen.com", ServerAddressRefusal.notSecure),
+            ("http://staging.questoffscreen.com", .notSecure),
+            ("https://questoffscreen.com:8443", .hasPort),
+            ("https://staging.questoffscreen.com:3000", .hasPort),
+            ("https://questoffscreen.com.evil.example", .notQuestOffscreenServer),
+            ("https://evilquestoffscreen.com", .notQuestOffscreenServer),
+            ("https://questoffscreen.co", .notQuestOffscreenServer),
+            ("https://questoffscreen.com.", .notAnAddress),
             ("https://example.com", .notQuestOffscreenServer),
             ("https://localhost", .notQuestOffscreenServer),
             ("http://localhost:3000", .notSecure),
             ("https://203.0.113.7", .notQuestOffscreenServer),
             ("https://[2001:db8::1]", .notQuestOffscreenServer),
-            ("https://user@thepuzzlequest.com", .hasUserInfo),
-            ("https://thepuzzlequest.com?next=evil.example", .notJustTheServer),
-            ("https://thepuzzlequest.com#evil.example", .notJustTheServer),
+            ("https://user@questoffscreen.com", .hasUserInfo),
+            ("https://questoffscreen.com?next=evil.example", .notJustTheServer),
+            ("https://questoffscreen.com#evil.example", .notJustTheServer),
         ])
     func releaseRefuses(typed: String, refusal: ServerAddressRefusal) {
         #expect(throws: refusal) { try ServerAddressPolicy.questOffscreenDomain.check(typed) }
@@ -137,8 +137,8 @@ struct ServerAddressPolicyTests {
             "http://localhost:3000",
             "http://192.168.1.20:3000",
             "https://example.com",
-            "http://thepuzzlequest.com",
-            "https://thepuzzlequest.com:8443",
+            "http://questoffscreen.com",
+            "https://questoffscreen.com:8443",
             "http://[::1]:3000",
         ])
     func debugAllows(typed: String) throws {

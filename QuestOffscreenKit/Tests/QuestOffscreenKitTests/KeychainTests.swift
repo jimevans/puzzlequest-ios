@@ -19,7 +19,7 @@ import Testing
 struct KeychainTests {
     /// Each test uses its own items, never the app's.
     private let vault = KeychainTokenVault(service: "com.questoffscreen.questoffscreen.tests.\(UUID())")
-    private let staging = try! ServerOrigin(parsing: "https://staging.thepuzzlequest.com")
+    private let staging = try! ServerOrigin(parsing: "https://staging.questoffscreen.com")
 
     @Test("A saved token is read back, replaced, and deleted")
     func roundTrip() throws {

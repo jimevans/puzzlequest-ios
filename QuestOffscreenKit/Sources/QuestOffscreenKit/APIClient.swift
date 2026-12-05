@@ -18,7 +18,7 @@ public struct APIClient: Sendable {
     public let liveUpdatesURL: URL
 
     /// - Parameters:
-    ///   - server: the site, such as https://thepuzzlequest.com; the API is
+    ///   - server: the site, such as https://play.questoffscreen.com; the API is
     ///     under its `/api/v1`.
     ///   - tokens: where the session's token is kept, sent with every request.
     public init(server: URL, tokens: any TokenStore) {

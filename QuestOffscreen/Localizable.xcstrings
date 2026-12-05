@@ -187,7 +187,7 @@
     "End of the line." : {
       "comment" : "Spoken by VoiceOver when the player finishes the quest."
     },
-    "Enter only the server's address, with nothing after its name, such as https://staging.thepuzzlequest.com." : {
+    "Enter only the server's address, with nothing after its name, such as https://staging.questoffscreen.com." : {
       "comment" : "Options: a custom server's address was refused because it has a path, query, or fragment."
     },
     "Enter the code" : {
@@ -280,7 +280,7 @@
       "comment" : "Quest screen: what the card offering notifications says they're for."
     },
     "Now using %@" : {
-      "comment" : "VoiceOver announcement after switching servers; the argument is the server's name, such as staging.thepuzzlequest.com."
+      "comment" : "VoiceOver announcement after switching servers; the argument is the server's name, such as staging.questoffscreen.com."
     },
     "On to %@" : {
       "comment" : "Puzzle screen: button that goes on to the next stop; the placeholder is its puzzle's name."
@@ -325,7 +325,7 @@
       "comment" : "Opens the server's privacy policy, on its website: in Options, and after the text message consent on the sign-up screen."
     },
     "Production" : {
-      "comment" : "Options: the choice of Quest Offscreen's own server, thepuzzlequest.com."
+      "comment" : "Options: the choice of Quest Offscreen's own server, play.questoffscreen.com."
     },
     "Provisional until every team finishes: a team still playing could beat these times." : {
       "comment" : "Under the race standings while some teams are still playing."
@@ -406,7 +406,7 @@
       "comment" : "The screen staff and administrators see; the argument is their display name."
     },
     "Signing in to %@" : {
-      "comment" : "Sign-in screen, when the server isn't Production; the argument is the server's name, such as staging.thepuzzlequest.com."
+      "comment" : "Sign-in screen, when the server isn't Production; the argument is the server's name, such as staging.questoffscreen.com."
     },
     "Signing in…" : {
       "comment" : "Shown while a kept session is checked at launch."
@@ -479,7 +479,7 @@
     "That isn't a Quest Offscreen server. Check the address, then try again." : {
       "comment" : "Options: something answered at the custom server's address, but it isn't Quest Offscreen's API."
     },
-    "That isn't a server's address. Enter one such as https://staging.thepuzzlequest.com." : {
+    "That isn't a server's address. Enter one such as https://staging.questoffscreen.com." : {
       "comment" : "Options: what was typed as a custom server isn't an address."
     },
     "That isn't this puzzle's code. Check it and try again." : {
@@ -542,7 +542,7 @@
     "This account can't be deleted now. Ask Quest Offscreen for help." : {
       "comment" : "Screen for deleting the account, when the server won't delete it, as for the only administrator."
     },
-    "This app connects only to Quest Offscreen's own servers: thepuzzlequest.com and addresses ending in .thepuzzlequest.com." : {
+    "This app connects only to Quest Offscreen's own servers: questoffscreen.com and addresses ending in .questoffscreen.com." : {
       "comment" : "Options (release builds): explains which custom servers can be used, and why one was refused."
     },
     "This challenge has already been answered, perhaps by a teammate, or the puzzle master sent another." : {

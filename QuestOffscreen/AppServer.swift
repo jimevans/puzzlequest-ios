@@ -2,7 +2,7 @@ import Foundation
 import QuestOffscreenKit
 
 /// How this build chooses its server. Every build starts with Production
-/// (https://thepuzzlequest.com), and the person can choose another in
+/// (https://play.questoffscreen.com), and the person can choose another in
 /// Options: a release build only Quest Offscreen's own servers, a debug build
 /// any, including this Mac's.
 enum AppServer {

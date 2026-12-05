@@ -1,21 +1,15 @@
 import Foundation
 
 /// A Quest Offscreen server, by its origin: a scheme, a host, and a port only when
-/// it isn't the scheme's usual one, such as https://thepuzzlequest.com. The
-/// API is under its `/api/v1`. Its website is at the origin itself, except
-/// production's, which is at https://play.questoffscreen.com.
+/// it isn't the scheme's usual one, such as https://play.questoffscreen.com.
+/// Its website is at the origin itself, and the API under its `/api/v1`.
 public struct ServerOrigin: Hashable, Sendable {
     /// The origin as an address, with nothing after the host and port (not
     /// even a `/`).
     public let url: URL
 
-    /// Quest Offscreen's own server, the one every build starts with. Its
-    /// domain is the infrastructure one; the website people visit is
-    /// `productionWebsite`.
-    public static let production = ServerOrigin(trusted: "https://thepuzzlequest.com")
-    /// Quest Offscreen's website, which the production server sends visitors
-    /// to.
-    public static let productionWebsite = URL(string: "https://play.questoffscreen.com")!
+    /// Quest Offscreen's own server, the one every build starts with.
+    public static let production = ServerOrigin(trusted: "https://play.questoffscreen.com")
     /// A server running on the Mac itself, as the server repository's
     /// `npm run dev` starts one; reachable from the simulator, for debug
     /// builds.
@@ -34,32 +28,21 @@ public struct ServerOrigin: Hashable, Sendable {
     }
 
     /// How the server is named to people: its host, with its port when it has
-    /// one, such as staging.thepuzzlequest.com or localhost:3000.
+    /// one, such as staging.questoffscreen.com or localhost:3000. It names
+    /// the server's website too, which is at the same address.
     public var displayName: String {
         let host = url.host(percentEncoded: true) ?? url.absoluteString
         return url.port.map { "\(host):\($0)" } ?? host
     }
 
-    /// The server's website: play.questoffscreen.com for production, and any
-    /// other server's own origin.
-    public var website: URL {
-        self == .production ? Self.productionWebsite : url
-    }
-
-    /// How the website is named to people, such as play.questoffscreen.com or
-    /// localhost:3000.
-    public var websiteName: String {
-        self == .production ? Self.productionWebsite.host() ?? displayName : displayName
-    }
-
     /// The server's privacy policy, on its website.
     public var privacyPolicy: URL {
-        website.appending(path: "policies/privacy.html")
+        url.appending(path: "policies/privacy.html")
     }
 
     /// The server's support page, on its website.
     public var support: URL {
-        website.appending(path: "policies/support.html")
+        url.appending(path: "policies/support.html")
     }
 
     /// Reads a server's address as a person types it: a missing scheme is
@@ -114,13 +97,13 @@ public struct ServerOrigin: Hashable, Sendable {
 /// Which servers a build of the app may use.
 public enum ServerAddressPolicy: Sendable {
     /// Release builds: only Quest Offscreen's own servers, over HTTPS on the usual
-    /// port: thepuzzlequest.com and its subdomains.
+    /// port: questoffscreen.com and its subdomains.
     case questOffscreenDomain
     /// Debug builds: any http or https address, such as a server on this Mac.
     case anyAddress
 
     /// Quest Offscreen's domain; its subdomains are its too.
-    public static let domain = "thepuzzlequest.com"
+    public static let domain = "questoffscreen.com"
 
     /// Reads an address as a person typed it, and checks the policy allows
     /// it.
@@ -167,6 +150,6 @@ public enum ServerAddressRefusal: Error, Equatable, Sendable {
     case notSecure
     /// Release builds: it names a port other than HTTPS's usual one.
     case hasPort
-    /// Release builds: it isn't thepuzzlequest.com or one of its subdomains.
+    /// Release builds: it isn't questoffscreen.com or one of its subdomains.
     case notQuestOffscreenServer
 }

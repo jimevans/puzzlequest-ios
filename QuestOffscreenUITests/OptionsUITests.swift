@@ -30,7 +30,7 @@ final class OptionsUITests: XCTestCase {
         let current = app.element("options.current")
         XCTAssertTrue(current.waitForExistence(timeout: 10), "Options didn't open")
         XCTAssertTrue(
-            current.label.contains("thepuzzlequest.com") || "\(current.value ?? "")".contains("thepuzzlequest.com"),
+            current.label.contains("play.questoffscreen.com") || "\(current.value ?? "")".contains("play.questoffscreen.com"),
             "the server in use is \(current.label) \(current.value ?? "")")
         XCTAssertTrue(app.element("options.server.production").isSelected, "Production isn't chosen")
         XCTAssertFalse(app.element("options.server.custom").isSelected)
