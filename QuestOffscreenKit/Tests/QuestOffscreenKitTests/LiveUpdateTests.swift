@@ -202,3 +202,37 @@ struct LiveUpdateMessageTests {
         #expect(local.liveUpdatesURL.absoluteString == "ws://localhost:3000/api/v1/updates")
     }
 }
+
+@Suite("Answering a ping")
+struct PingAnswerTests {
+    struct Closed: Error {}
+
+    @Test("A handler called again, as URLSession can, answers only the first time")
+    func answersOnce() async throws {
+        try await withCheckedThrowingContinuation { (answered: CheckedContinuation<Void, any Error>) in
+            let handler = answeringOnce(answered)
+            handler(nil)
+            handler(Closed())
+        }
+    }
+
+    @Test("An error answers the ping with that error, and a later pong is ignored")
+    func errorFirst() async {
+        await #expect(throws: Closed.self) {
+            try await withCheckedThrowingContinuation {
+                (answered: CheckedContinuation<Void, any Error>) in
+                let handler = answeringOnce(answered)
+                handler(Closed())
+                handler(nil)
+            }
+        }
+    }
+
+    @Test("Handlers called from many threads at once answer once")
+    func concurrently() async throws {
+        try await withCheckedThrowingContinuation { (answered: CheckedContinuation<Void, any Error>) in
+            let handler = answeringOnce(answered)
+            DispatchQueue.concurrentPerform(iterations: 50) { _ in handler(nil) }
+        }
+    }
+}

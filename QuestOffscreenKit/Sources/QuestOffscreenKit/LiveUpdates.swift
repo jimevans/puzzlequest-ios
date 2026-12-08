@@ -6,6 +6,7 @@
 // what they show again each time it connects, as well as on each update.
 import Foundation
 import QuestOffscreenAPI
+import Synchronization
 
 /// What a connection follows.
 public enum LiveChannel: Hashable, Sendable {
@@ -316,17 +317,45 @@ struct URLSessionLiveSocket: LiveSocket {
 
     func sendPing() async throws {
         try await withCheckedThrowingContinuation { (answered: CheckedContinuation<Void, any Error>) in
-            task.sendPing { error in
-                if let error {
-                    answered.resume(throwing: error)
-                } else {
-                    answered.resume()
-                }
-            }
+            task.sendPing(pongReceiveHandler: answeringOnce(answered))
         }
     }
 
     func close() {
         task.cancel(with: .normalClosure, reason: nil)
+    }
+}
+
+/// A ping's handler that answers the waiting ping once, and ignores any
+/// later call. URLSession can call a ping's handler more than once (with the
+/// pong, then with an error as the connection closes), and resuming a
+/// continuation twice stops the app.
+func answeringOnce(
+    _ answered: CheckedContinuation<Void, any Error>
+) -> @Sendable ((any Error)?) -> Void {
+    let waiting = Waiting(answered)
+    return { error in
+        guard let answered = waiting.take() else { return }
+        if let error {
+            answered.resume(throwing: error)
+        } else {
+            answered.resume()
+        }
+    }
+}
+
+/// A continuation that can be taken once, from any thread.
+private final class Waiting: Sendable {
+    private let continuation: Mutex<CheckedContinuation<Void, any Error>?>
+
+    init(_ continuation: CheckedContinuation<Void, any Error>) {
+        self.continuation = Mutex(continuation)
+    }
+
+    func take() -> CheckedContinuation<Void, any Error>? {
+        continuation.withLock { continuation in
+            defer { continuation = nil }
+            return continuation
+        }
     }
 }
