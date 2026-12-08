@@ -2,11 +2,12 @@ import XCTest
 
 /// Offering notifications on a quest, and turning them on, against the real
 /// server started by scripts/start-test-server.sh (see TestServer). iOS asks
-/// a player once per install, and the simulator remembers the answer between
-/// runs, so the offer is checked only while iOS hasn't asked yet; these run
-/// in name order, so the offer is checked first. The phone's token is the
-/// test's own (PQ_FAKE_PUSH_TOKEN), since a simulator on CI can't get one
-/// from Apple; that Apple gives one, and delivers, is checked on a phone.
+/// a player once per install, and a simulator remembers the answer, so each
+/// test starts the app with the permission not asked yet
+/// (PQ_FAKE_NOTIFICATION_PERMISSION), and asking allows, as tapping Allow
+/// would. The phone's token is the test's own (PQ_FAKE_PUSH_TOKEN), since a
+/// simulator on CI can't get one from Apple. iOS's question, Apple's token,
+/// and delivery are checked on a phone.
 final class NotificationUITests: XCTestCase {
     private var server: TestServer!
 
@@ -29,7 +30,7 @@ final class NotificationUITests: XCTestCase {
     /// Signs in as the player, and opens the quest.
     @MainActor
     private func openQuest(_ questName: String, as player: String) -> XCUIApplication {
-        let app = XCUIApplication.launchedSignedOut(server)
+        let app = XCUIApplication.launchedSignedOut(server, notifications: "notAsked")
         app.signIn(userName: player, password: server.password)
         let row = app.element("home.quest.\(questName)")
         XCTAssertTrue(row.waitForExistence(timeout: 30), "the quest isn't on the home screen")
@@ -45,9 +46,7 @@ final class NotificationUITests: XCTestCase {
         let (player, questName, _) = try await newPlayerWithQuest()
         let app = openQuest(questName, as: player)
         let notNow = app.buttons["quest.notifications.not-now"]
-        guard notNow.waitForExistence(timeout: 10) else {
-            throw XCTSkip("this simulator has already answered iOS about notifications")
-        }
+        XCTAssertTrue(notNow.waitForExistence(timeout: 30), "notifications weren't offered")
         XCTAssertTrue(app.buttons["quest.notifications.turn-on"].exists)
         notNow.tapWhenHittable()
         XCTAssertTrue(notNow.waitForNonExistence(timeout: 10), "the offer stayed")
@@ -76,18 +75,16 @@ final class NotificationUITests: XCTestCase {
         let app = openQuest(questName, as: player)
 
         let turnOn = app.buttons["quest.notifications.turn-on"]
-        if turnOn.waitForExistence(timeout: 10) {
-            turnOn.tapWhenHittable()
-            let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-                .alerts.buttons["Allow"]
-            XCTAssertTrue(allow.waitForExistence(timeout: 15), "iOS didn't ask")
-            allow.tap()
-            XCTAssertTrue(turnOn.waitForNonExistence(timeout: 10), "the offer stayed")
-        }
+        XCTAssertTrue(turnOn.waitForExistence(timeout: 30), "notifications weren't offered")
+        turnOn.tapWhenHittable()
+        XCTAssertTrue(turnOn.waitForNonExistence(timeout: 30), "the offer stayed")
 
         // Registered with the session: now the message has somewhere to go.
+        // Until the app has registered, the server refuses the message, so
+        // keep trying for as long as a slow machine might take.
         var reached = false
-        for _ in 0..<20 where !reached {
+        let deadline = ContinuousClock.now + .seconds(60)
+        while !reached && ContinuousClock.now < deadline {
             do {
                 try await server.sendMessage(questName, to: player, message: "Hello", admin: admin)
                 reached = true
@@ -98,6 +95,6 @@ final class NotificationUITests: XCTestCase {
         XCTAssertTrue(reached, "the phone wasn't registered for the player's notifications")
         // And it pops up, as on a phone.
         XCTAssertTrue(
-            app.staticTexts["Hello"].waitForExistence(timeout: 15), "the message didn't show")
+            app.staticTexts["Hello"].waitForExistence(timeout: 30), "the message didn't show")
     }
 }

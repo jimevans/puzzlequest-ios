@@ -7,8 +7,21 @@ import UserNotifications
 /// with Apple, a notification arriving while the app is open, and a
 /// notification tapped. The registrar it holds is what the screens use.
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-    lazy var push = PushRegistrar(
-        system: SystemNotifications(register: { [weak self] in self?.registerWithApple() }))
+    lazy var push = PushRegistrar(system: notificationSystem())
+
+    /// iOS's notifications, or for the UI tests, notifications as a test
+    /// says they are.
+    private func notificationSystem() -> any NotificationSystem {
+        let register: @MainActor () -> Void = { [weak self] in self?.registerWithApple() }
+        #if DEBUG
+            if let name = ProcessInfo.processInfo.environment["PQ_FAKE_NOTIFICATION_PERMISSION"],
+                let system = TestNotifications(startingAs: name, register: register)
+            {
+                return system
+            }
+        #endif
+        return SystemNotifications(register: register)
+    }
 
     /// Asks Apple for the phone's token, which arrives below.
     private func registerWithApple() {
@@ -98,6 +111,44 @@ struct SystemNotifications: NotificationSystem {
         register()
     }
 }
+
+#if DEBUG
+    /// For the UI tests only: the permission starts as the test says
+    /// (PQ_FAKE_NOTIFICATION_PERMISSION: notAsked, allowed or refused), not
+    /// as the simulator remembers it from earlier runs and tests, and asking
+    /// allows, as a player tapping Allow would. iOS's own question is
+    /// checked on a phone.
+    @MainActor
+    final class TestNotifications: NotificationSystem {
+        private var current: NotificationPermission
+        private let register: @MainActor () -> Void
+
+        init?(startingAs name: String, register: @escaping @MainActor () -> Void) {
+            switch name {
+            case "notAsked": current = .notAsked
+            case "allowed": current = .allowed
+            case "refused": current = .refused
+            default: return nil
+            }
+            self.register = register
+        }
+
+        func permission() async -> NotificationPermission {
+            current
+        }
+
+        func requestPermission() async -> Bool {
+            if current == .notAsked {
+                current = .allowed
+            }
+            return current == .allowed
+        }
+
+        func registerForRemoteNotifications() {
+            register()
+        }
+    }
+#endif
 
 /// Offers notifications on a quest's screen, the first time and until the
 /// player answers: what they'd be told, with Turn on, which asks iOS, and
