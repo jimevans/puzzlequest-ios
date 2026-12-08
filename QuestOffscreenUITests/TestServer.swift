@@ -255,9 +255,14 @@ struct TestServer {
 
 extension XCUIApplication {
     /// The app, using the test server for this run (PQ_SERVER_URL, whatever
-    /// Options says), starting signed out.
+    /// Options says), starting signed out. Notifications are allowed, unless
+    /// a test says otherwise (`notifications: "notAsked"` or `"refused"`):
+    /// never what the simulator remembers, which depends on earlier runs and
+    /// tests, and a quest's screen offers notifications only while not asked.
     @MainActor
-    static func launchedSignedOut(_ server: TestServer) -> XCUIApplication {
+    static func launchedSignedOut(
+        _ server: TestServer, notifications: String = "allowed"
+    ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment = [
             "PQ_SERVER_URL": server.url.absoluteString,
@@ -268,6 +273,7 @@ extension XCUIApplication {
             // A phone's token for push notifications, in place of Apple's,
             // which a simulator on CI can't get; one for each launch.
             "PQ_FAKE_PUSH_TOKEN": TestServer.unique("token"),
+            "PQ_FAKE_NOTIFICATION_PERMISSION": notifications,
         ]
         app.launch()
         return app
@@ -309,15 +315,40 @@ extension XCUIApplication {
         XCTAssertFalse(notNow.exists, "the offer didn't go away")
     }
 
-    /// Closes iOS's offer of a strong password, if it makes one: a field for a
-    /// new password brings it up, over the keyboard, so typing goes nowhere.
-    /// Call it once the field has been tapped.
+    /// Types a password into a field for a new one. iOS may offer a strong
+    /// password over the keyboard when such a field is tapped, or not, and
+    /// sooner or later; while it's there, typing goes nowhere. So this closes
+    /// the offer whenever it shows, and checks the field took every
+    /// character, typing again if it didn't.
     @MainActor
-    func dismissStrongPasswordOffer() {
+    func typeNewPassword(_ password: String, into field: XCUIElement) {
+        for _ in 1...3 {
+            field.tapWhenHittable()
+            dismissStrongPasswordOffer()
+            // Clear what an earlier attempt left; a secure field's value is a
+            // dot for each character.
+            let left = (field.value as? String)?.count ?? 0
+            field.typeWhenFocused(
+                String(repeating: XCUIKeyboardKey.delete.rawValue, count: left) + password)
+            dismissStrongPasswordOffer()
+            if (field.value as? String)?.count == password.count { return }
+        }
+        XCTFail("\(field) didn't take the password")
+    }
+
+    /// Closes iOS's offer of a strong password, if it shows within a few
+    /// seconds. Its close button is in the keyboard's area, which XCUITest
+    /// doesn't always count as hittable, so it's tapped where it is.
+    @MainActor
+    private func dismissStrongPasswordOffer() {
         let close = buttons["xmark"]
-        guard close.waitForExistence(timeout: 3) else { return }
-        close.tapWhenHittable()
-        XCTAssertTrue(close.waitForNonExistence(timeout: 5), "the strong password offer didn't go away")
+        guard close.waitForExistence(timeout: 5) else { return }
+        let deadline = Date.now.addingTimeInterval(30)
+        while close.exists && Date.now < deadline {
+            close.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            _ = close.waitForNonExistence(timeout: 3)
+        }
+        XCTAssertFalse(close.exists, "the strong password offer didn't go away")
     }
 
     /// Signs out through the home screen's account menu.

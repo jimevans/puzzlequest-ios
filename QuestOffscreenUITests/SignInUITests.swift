@@ -76,11 +76,9 @@ final class SignInUITests: XCTestCase {
         // Filled in, it signs up and goes straight to the new player's home.
         let userName = TestServer.unique("signup")
         app.textFields["sign-up.userName"].typeWhenFocused(userName)
-        let newPassword = app.secureTextFields["sign-up.password"]
-        newPassword.tapWhenHittable()
-        app.dismissStrongPasswordOffer()
-        newPassword.typeWhenFocused(server.password)
-        app.secureTextFields["sign-up.confirmPassword"].typeWhenFocused(server.password)
+        app.typeNewPassword(server.password, into: app.secureTextFields["sign-up.password"])
+        app.typeNewPassword(
+            server.password, into: app.secureTextFields["sign-up.confirmPassword"])
         app.textFields["sign-up.displayName"].typeWhenFocused("Player \(userName)")
         app.textFields["sign-up.email"].typeWhenFocused("\(userName)@example.com")
         // Fixing one field leaves the keyboard there: every letter lands where
