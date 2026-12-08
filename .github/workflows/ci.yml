@@ -34,10 +34,11 @@ jobs:
           persist-credentials: false
       - name: Select Xcode 27.2
         run: sudo xcode-select --switch /Applications/Xcode_27.2.app
-      # The test server is the API's own repository, which runs on Node 24.
+      # The test server is the API's own repository, at the pinned release,
+      # which runs on the Node version in its .nvmrc (copied to api/.nvmrc).
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version-file: api/.nvmrc
           # npm's downloads for the test server, kept between runs: they
           # change only when the app moves to another release of the API.
           cache: npm

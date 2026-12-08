@@ -1,9 +1,9 @@
 #!/bin/bash
 # Starts a real Quest Offscreen API server for the contract and UI tests: the
 # server repository at the release the app is pinned to (api/VERSION),
-# checked out into .test-server/, built with Node 24, and run on an
-# in-memory MongoDB with a test player and administrator. It runs in the
-# background until scripts/stop-test-server.sh.
+# checked out into .test-server/, built with the Node.js version its .nvmrc
+# names, and run on an in-memory MongoDB with a test player and
+# administrator. It runs in the background until scripts/stop-test-server.sh.
 #
 # When it's ready, .test-server/env holds what the tests need:
 # PQ_TEST_SERVER_URL; PQ_TEST_USER_NAME, PQ_TEST_PASSWORD and
@@ -19,8 +19,9 @@
 #                         one, otherwise GitHub. Only read, never changed.
 #   PQ_TEST_SERVER_PORT   the port to listen on (default 3970)
 #
-# Node 24: with fnm installed, it runs `fnm exec --using=24`; otherwise
-# (as in CI) the `node` and `npm` on PATH must be Node 24.
+# Node: the version the server's .nvmrc names (26 from server 1.6.0, 24
+# before). With fnm installed, it runs `fnm exec --using=<that version>`;
+# otherwise (as in CI) the `node` and `npm` on PATH must be that version.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -35,12 +36,6 @@ if [[ -z ${PQ_SERVER_REPOSITORY:-} ]]; then
   else
     PQ_SERVER_REPOSITORY=https://github.com/jimevans/therapypub-puzzlequest.git
   fi
-fi
-
-if command -v fnm > /dev/null; then
-  run24() { fnm exec --using=24 "$@"; }
-else
-  run24() { "$@"; }
 fi
 
 if [[ -f "$WORK/server.pid" ]] && kill -0 "$(cat "$WORK/server.pid")" 2> /dev/null; then
@@ -60,9 +55,16 @@ if [[ ! -d "$CHECKOUT" ]]; then
   mv "$CHECKOUT.partial" "$CHECKOUT"
 fi
 
-node_version=$(run24 node --version)
-if [[ $node_version != v24.* ]]; then
-  echo "The server needs Node 24, but found $node_version" >&2
+NODE=$(tr -d '[:space:]' < "$CHECKOUT/.nvmrc")
+if command -v fnm > /dev/null; then
+  run_node() { fnm exec --using="$NODE" "$@"; }
+else
+  run_node() { "$@"; }
+fi
+
+node_version=$(run_node node --version)
+if [[ $node_version != "v$NODE" && $node_version != "v$NODE".* ]]; then
+  echo "The server needs Node $NODE, but found $node_version" >&2
   exit 1
 fi
 
@@ -72,7 +74,7 @@ if [[ ! -f "$CHECKOUT/apps/api/dist/app.js" ]]; then
   # CI): npm retries each download, and the whole install is tried three
   # times before giving up.
   for attempt in 1 2 3; do
-    if (cd "$CHECKOUT" && run24 npm ci --no-audit --no-fund --loglevel=error \
+    if (cd "$CHECKOUT" && run_node npm ci --no-audit --no-fund --loglevel=error \
       --fetch-retries=5 --fetch-retry-mintimeout=10000 \
       --fetch-retry-maxtimeout=60000); then
       break
@@ -83,12 +85,12 @@ if [[ ! -f "$CHECKOUT/apps/api/dist/app.js" ]]; then
     echo "Installing failed (attempt $attempt of 3); trying again" >&2
     sleep $((attempt * 15))
   done
-  (cd "$CHECKOUT" && run24 npm run build --workspace=@questoffscreen/api)
+  (cd "$CHECKOUT" && run_node npm run build --workspace=@questoffscreen/api)
 fi
 
 # Node itself, not a wrapper such as fnm's, so that stopping it stops the
 # server and the database too.
-node=$(run24 node -p process.execPath)
+node=$(run_node node -p process.execPath)
 rm -f "$WORK/env"
 nohup "$node" "$ROOT/scripts/test-server.mjs" \
   "$CHECKOUT" "$PORT" "$WORK/env" > "$WORK/test-server.log" 2>&1 &
