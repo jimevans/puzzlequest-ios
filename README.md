@@ -27,10 +27,12 @@ the app uses (below).
 
 - **Xcode 27** (27.2 is what CI uses), which brings Swift 6 and the iOS
   simulator. The app runs on iOS 18 and later.
-- **Node.js 24, through [fnm](https://github.com/Schniz/fnm)**, only for the
-  contract and UI tests, which run the real API server. Install it as the
-  server repository's README says; the scripts here use
-  `fnm exec --using=24`, or the `node` on your `PATH` if fnm isn't installed.
+- **Node.js, through [fnm](https://github.com/Schniz/fnm)**, only for the
+  contract and UI tests, which run the real API server: the version the
+  pinned server release runs on, in `api/.nvmrc` (26 from server 1.6.0).
+  Install it with `fnm install $(cat api/.nvmrc)`; the scripts here use
+  `fnm exec --using=` that version, or the `node` on your `PATH` if fnm
+  isn't installed.
 - **jq** and the **GitHub CLI** (`gh`), only for moving to a new API release.
   macOS includes jq.
 
@@ -129,7 +131,8 @@ server's origin could be accepted alongside the allowlist (see
   any server.
 - `api/`: the pinned API release: its description (`openapi.json`), its
   live-update messages (`live-updates.json`), what its push notifications
-  carry (`push-notifications.json`, from 1.1), and its tag (`VERSION`).
+  carry (`push-notifications.json`, from 1.1), the Node.js version it runs
+  on (`.nvmrc`, the release's own), and its tag (`VERSION`).
 - `scripts/`: moving to a new API release, and running the test server.
 
 ## The brand
@@ -256,7 +259,8 @@ app there.
 ### The test server
 
 The contract and UI tests run against a real server: the server repository
-at the release in `api/VERSION`, on an in-memory database, with a test player
+at the release in `api/VERSION`, run on the Node version its `.nvmrc`
+names, on an in-memory database, with a test player
 and an administrator. The administrator is made as a new site's first one
 is: signed up, then promoted with the server's own `promote` command. Tests
 sign up players of their own as they need them, and make and start quests for
