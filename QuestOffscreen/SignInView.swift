@@ -29,7 +29,7 @@ struct SignInView: View {
                         .listRowBackground(Color.clear)
                 }
                 Section {
-                    TextField("User name", text: $model.userName)
+                    TextField("User name or email", text: $model.userName)
                         .textContentType(.username)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -127,11 +127,11 @@ extension SignInFailure {
     var message: LocalizedStringResource {
         switch self {
         case .wrongUserNameOrPassword:
-            "That user name and password don't match an account. Check them and try again."
+            "Those sign-in details don't match an account. Check them and try again."
         case .tooManyAttempts:
             "Too many attempts to sign in. Wait a few minutes, then try again."
         case .invalidRequest:
-            "Quest Offscreen couldn't accept that. Check your user name and password, then try again."
+            "Quest Offscreen couldn't accept that. Check your sign-in details, then try again."
         case .unreachable:
             "Can't reach Quest Offscreen. Check your internet connection, then try again."
         case .unexpected:

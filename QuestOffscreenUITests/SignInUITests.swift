@@ -46,6 +46,9 @@ final class SignInUITests: XCTestCase {
     @MainActor
     func testWrongPasswordIsExplained() {
         let app = XCUIApplication.launchedSignedOut(server)
+        let userName = app.textFields["sign-in.user-name"]
+        XCTAssertTrue(userName.waitForExistence(timeout: 30), "the sign-in screen didn't show")
+        XCTAssertEqual(userName.placeholderValue, "User name or email")
         // A user name of its own, since failed sign-ins are limited per name.
         app.signIn(userName: "nobody-\(UUID().uuidString.prefix(8))", password: "wrong")
 
@@ -53,7 +56,7 @@ final class SignInUITests: XCTestCase {
         XCTAssertTrue(error.waitForExistence(timeout: 30), "no error was shown")
         XCTAssertEqual(
             error.label,
-            "That user name and password don't match an account. Check them and try again.")
+            "Those sign-in details don't match an account. Check them and try again.")
     }
 
     @MainActor
@@ -79,6 +82,10 @@ final class SignInUITests: XCTestCase {
         app.typeNewPassword(server.password, into: app.secureTextFields["sign-up.password"])
         app.typeNewPassword(
             server.password, into: app.secureTextFields["sign-up.confirmPassword"])
+        // On with the keyboard's Next key, not a tap: iOS may show a bubble
+        // under the password suggesting a user name (if the device has one
+        // saved), and while it's there the fields beneath don't take taps.
+        app.secureTextFields["sign-up.confirmPassword"].typeText("\n")
         app.textFields["sign-up.displayName"].typeWhenFocused("Player \(userName)")
         app.textFields["sign-up.email"].typeWhenFocused("\(userName)@example.com")
         // Fixing one field leaves the keyboard there: every letter lands where
@@ -91,7 +98,7 @@ final class SignInUITests: XCTestCase {
         XCTAssertTrue(app.scrollTo(submit), "the sign-up button isn't there")
         XCTAssertTrue(
             app.element("sign-up.sms-consent").label.hasPrefix(
-                "Checking this box gives The PuzzleQuest Game consent"),
+                "Checking this box gives Quest Offscreen by The PuzzleQuest Game consent"),
             "the SMS consent isn't shown")
         submit.tapWhenHittable()
         XCTAssertTrue(
@@ -129,7 +136,7 @@ final class SignInUITests: XCTestCase {
         XCTAssertTrue(signInError.waitForExistence(timeout: 30), "the deleted account signed in")
         XCTAssertEqual(
             signInError.label,
-            "That user name and password don't match an account. Check them and try again.")
+            "Those sign-in details don't match an account. Check them and try again.")
     }
 
     @MainActor
