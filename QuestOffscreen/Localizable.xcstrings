@@ -125,7 +125,7 @@
     "Checking the server" : {
       "comment" : "Options: VoiceOver label for the spinner shown while the app checks a custom server is Quest Offscreen's."
     },
-    "Checking this box gives The PuzzleQuest Game consent to send you mobile text (SMS) messages. These messages will come from The PuzzleQuest Game number (813-296-5411). The PuzzleQuest Game does not charge for these services, but messaging and data rates from your mobile provider may apply. You may opt out of receiving the messages at any time by replying \"STOP\", or by unchecking this checkbox. See our Privacy Policy for full details." : {
+    "Checking this box gives Quest Offscreen by The PuzzleQuest Game consent to send you mobile text (SMS) messages. These messages will come from the Quest Offscreen by The PuzzleQuest Game number (813-296-5411). Quest Offscreen by The PuzzleQuest Game does not charge for these services, but messaging and data rates from your mobile provider may apply. You may opt out of receiving the messages at any time by replying \"STOP\", or by unchecking this checkbox. See our Privacy Policy for full details." : {
       "comment" : "Sign-up screen: the consent to text messages, word for word as the website and the SMS provider have it. Translate only with the provider's approved wording."
     },
     "Confirm password" : {
@@ -336,7 +336,7 @@
     "Quest Offscreen" : {
       "comment" : "Title of the screen staff and administrators see."
     },
-    "Quest Offscreen couldn't accept that. Check your user name and password, then try again." : {
+    "Quest Offscreen couldn't accept that. Check your sign-in details, then try again." : {
       "comment" : "Sign-in error: the server said the request wasn't valid."
     },
     "Quest Offscreen's servers don't use a port number. Leave out the colon and the number after the name." : {
@@ -491,9 +491,6 @@
     "That server runs a version of Quest Offscreen this app can't use." : {
       "comment" : "Options: the custom server is Quest Offscreen's, but its API's version isn't 1."
     },
-    "That user name and password don't match an account. Check them and try again." : {
-      "comment" : "Sign-in error: wrong user name or password."
-    },
     "That's a lot of tries in a short time. Wait a minute, then try again." : {
       "comment" : "Puzzle screen: too many codes or guesses were sent in a short time."
     },
@@ -560,6 +557,9 @@
     "This quest is no longer available." : {
       "comment" : "Spoken by VoiceOver when the quest on screen stops being available, as after a reset."
     },
+    "Those sign-in details don't match an account. Check them and try again." : {
+      "comment" : "Sign-in error: wrong user name, email address or password."
+    },
     "Time" : {
       "comment" : "In a stop's times: the time spent on it, without hint penalties."
     },
@@ -603,6 +603,9 @@
       "comment" : "Options: button that checks and switches to the typed custom server."
     },
     "User name" : {
+      "comment" : "Sign-up field."
+    },
+    "User name or email" : {
       "comment" : "Sign-in field."
     },
     "We couldn't use your camera, so enter this puzzle's code to begin." : {
